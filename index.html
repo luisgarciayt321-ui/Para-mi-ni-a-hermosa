@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Para Geraldine ❤️</title>
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  font-family:'Georgia', serif;
+  overflow:hidden;
+  background:black;
+  position:relative;
+}
+
+/* FONDO */
+#fondo{
+  position:fixed;
+  inset:0;
+  background-image:url('foto1.jpg');
+  background-size:cover;
+  background-position:center;
+  opacity:1;
+  transition:opacity 3s ease-in-out;
+  z-index:0;
+}
+
+#oscuro{
+  position:fixed;
+  inset:0;
+  background:linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.65));
+  z-index:1;
+}
+
+/* NOMBRE */
+.nombre{
+  position:fixed;
+  top:20px;
+  width:100%;
+  text-align:center;
+  font-size:34px;
+  color:white;
+  letter-spacing:2px;
+  opacity:0;
+  transition:opacity 2s ease;
+  text-shadow:
+    0 0 18px rgba(255,120,150,1),
+    2px 2px 10px rgba(0,0,0,.8);
+  z-index:5;
+  animation:latido 3s infinite;
+}
+
+@keyframes latido{
+  0%,100%{ transform:scale(1); }
+  50%{ transform:scale(1.06); }
+}
+
+/* LOGIN */
+.login{
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  background:rgba(255,255,255,.95);
+  padding:30px;
+  border-radius:20px;
+  width:280px;
+  text-align:center;
+  z-index:5;
+}
+
+/* TEXTO */
+.texto{
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:90%;
+  max-width:680px;
+  text-align:center;
+  font-size:24px;
+  line-height:2;
+  color:white;
+  display:none;
+  letter-spacing:.7px;
+  text-shadow:
+    0 0 18px rgba(255,180,180,.9),
+    2px 2px 12px rgba(0,0,0,.9);
+  transition:opacity 2s ease;
+  z-index:5;
+}
+
+/* MENSAJE FINAL */
+#final{
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  font-size:50px;
+  color:white;
+  text-align:center;
+  opacity:0;
+  z-index:10;
+  text-shadow:
+    0 0 25px rgba(255,0,100,1),
+    2px 2px 15px rgba(0,0,0,.8);
+  transition:opacity 2s ease;
+}
+
+/* CORAZONES */
+.corazon{
+  position:fixed;
+  bottom:-20px;
+  font-size:20px;
+  color:rgba(255,120,150,.7);
+  animation:flotar 12s linear infinite;
+  z-index:4;
+  opacity:1;
+}
+
+@keyframes flotar{
+  0%{ transform:translateY(0) scale(1); opacity:0; }
+  10%{ opacity:1; }
+  100%{ transform:translateY(-110vh) scale(1.5); opacity:0; }
+}
+</style>
+
+<script>
+let fotos=["foto1.jpg","foto2.jpg","foto3.jpg"];
+let fondoIndex=0;
+
+function cambiarFondo(){
+  let f=document.getElementById("fondo");
+  f.style.opacity=0;
+  setTimeout(()=>{
+    fondoIndex=(fondoIndex+1)%fotos.length;
+    f.style.backgroundImage="url('"+fotos[fondoIndex]+"')";
+    f.style.opacity=1;
+  },1500);
+}
+
+let partes=[
+  "Quiero que sepas cuánto te amo.\nDesde que llegaste a mi vida todo cambió para bien.",
+  "Nunca voy a olvidar nuestro primer beso,\naquel 5 de noviembre en el recreo.\nFue simple, pero eterno para mí.",
+  "Amo mucho a Canelita,\ny prometo cuidarla y ser un buen padre para ella.",
+  "Te amo con todo mi corazón.\nEspero pronto hablar con mi suegra y caerle bien jaja,\na ver si no me balacea 😅❤️"
+];
+
+let p=0,l=0;
+
+function escribir(){
+  let t=document.getElementById("texto");
+  t.style.opacity=1;
+  
+  if(l<partes[p].length){
+    let char = partes[p].charAt(l++);
+    if(char === "\n") char = "<br>";
+    t.innerHTML += char;
+    setTimeout(escribir,120);
+  }else{
+    setTimeout(()=>{
+      t.style.opacity=0;
+      setTimeout(()=>{
+        t.innerHTML="";
+        l=0; p++;
+        if(p<partes.length) escribir();
+        else mostrarFinal();
+      },2000);
+    },4000);
+  }
+}
+
+function mostrarFinal(){
+  let t=document.getElementById("texto");
+  t.style.display="none";
+
+  let final=document.getElementById("final");
+  final.style.opacity=1;
+  final.innerHTML="Te amo, mi niña hermosa ❤️";
+
+  let overlay = document.getElementById("oscuro");
+  let audio = document.getElementById("audio");
+  let op = 0.65; // overlay actual
+  let vol = audio.volume;
+
+  // fade overlay, audio y corazones
+  let fade = setInterval(()=>{
+    // overlay
+    if(op < 1) op += 0.005;
+    overlay.style.background = `linear-gradient(rgba(0,0,0,${op}),rgba(0,0,0,${op}))`;
+
+    // audio
+    if(vol > 0) vol -= 0.0025;
+    audio.volume = vol;
+
+    // final
+    if(op >= 0.9) final.style.opacity -= 0.01;
+
+    // corazones
+    document.querySelectorAll(".corazon").forEach(c=>{
+      let cur = parseFloat(getComputedStyle(c).opacity);
+      if(cur > 0) c.style.opacity = cur - 0.01;
+    });
+
+    // cuando overlay y audio terminan
+    if(op >= 1 && vol <= 0){
+      audio.pause();
+      audio.currentTime = 0;
+      final.style.display="none";
+      clearInterval(fade);
+    }
+  },30);
+}
+
+function crearCorazon(){
+  let c=document.createElement("div");
+  c.className="corazon";
+  c.innerHTML="❤️";
+  c.style.left=Math.random()*100+"%";
+  c.style.fontSize=(14+Math.random()*20)+"px";
+  document.body.appendChild(c);
+  setTimeout(()=>c.remove(),12000);
+}
+
+function entrar(){
+  let password = document.getElementById("pass").value;
+  if(password==="5/11/2025"){
+    document.getElementById("login").style.display="none";
+    document.getElementById("texto").style.display="block";
+    document.querySelector(".nombre").style.opacity=1;
+
+    let a=document.getElementById("audio");
+    a.volume=0.25;
+    a.play();
+
+    escribir();
+    setInterval(cambiarFondo,8000);
+    setInterval(crearCorazon,1200);
+  }else alert("Contraseña incorrecta 💔");
+}
+</script>
+</head>
+
+<body>
+
+<div class="nombre">❤️ Geraldine ❤️</div>
+
+<div id="fondo"></div>
+<div id="oscuro"></div>
+
+<div id="final"></div>
+
+<audio id="audio">
+  <source src="mi_cancion.mp3" type="audio/mpeg">
+</audio>
+
+<div class="login" id="login">
+  <h2>🔒 Solo para ti</h2>
+  <input id="pass" type="password" placeholder="Contraseña">
+  <button onclick="entrar()">Entrar</button>
+</div>
+
+<div class="texto" id="texto"></div>
+
+</body>
+</html>
